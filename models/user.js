@@ -12,8 +12,7 @@ const userSchema = new mongoose.Schema({
         unique: true
     },
     salt: {
-        type: String,
-        required: true
+        type: String
     },
     password: {
         type: String,
@@ -21,7 +20,7 @@ const userSchema = new mongoose.Schema({
     },
     imageUrl: {
         type: String,
-        default: "/images/default.png"
+        default: "/images/default.jpg"
     },
     role: {
         type: String,
@@ -31,17 +30,33 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 
-userSchema.pre("save", function (next) {
+userSchema.pre("save", function () {
     const user = this;
     if (!user.isModified("password")) return;
 
-    const salt = randomBytes(16).toString();
+    const salt = randomBytes(16).toString("hex");
     const hash = createHmac('sha256', salt)
-               .update(user.password)
-               .digest('hex');
+        .update(user.password)
+        .digest('hex');
     this.salt = salt;
     this.password = hash;
-    next();
 });
-const User = new mongoose.model('user', userSchema);
+
+userSchema.static('matchPassword', async function (email, password) {
+    const user = await this.findOne({ email });
+    if (!user) throw new Error("User Not found");
+    const salt = user.salt;
+    const hashedPassword = user.password;
+
+    const checkPassword = createHmac('sha256', salt)
+        .update(password)
+        .digest('hex');
+
+    if (hashedPassword !== checkPassword)
+        throw new Error("Incorrect Password");
+
+    return user;
+});
+
+const User = mongoose.model('user', userSchema);
 export default User;
