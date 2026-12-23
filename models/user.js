@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { createHmac, randomBytes } from 'node:crypto';
+import { createToken } from "../services/auth.js";
 
 const userSchema = new mongoose.Schema({
     fullName: {
@@ -55,7 +56,8 @@ userSchema.static('matchPassword', async function (email, password) {
     if (hashedPassword !== checkPassword)
         throw new Error("Incorrect Password");
 
-    return user;
+    const token  = createToken(user);
+    return token;
 });
 
 const User = mongoose.model('user', userSchema);

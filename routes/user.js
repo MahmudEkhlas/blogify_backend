@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { handleUserSignup } from "../controllers/auth/userSignup.js";
 import { handleUserSignin } from "../controllers/auth/userSignin.js";
+import handleUserLogout from "../controllers/auth/userLogout.js";
 
 const userRouter = Router();
 
@@ -13,6 +14,8 @@ userRouter.get("/signup", (req, res) => {
 userRouter.get("/signin", (req, res) => {
     return res.render("signin");
 });
+
+userRouter.get("/logout", handleUserLogout);
 
 //post requests
 userRouter.post("/signin", handleUserSignin);
